@@ -1,0 +1,7 @@
+order_id,date,region,quantity,total
+B1,2026-12-04,north,2,40.00
+B1,2026-12-04,sout,500,15.50
+B3,yesterday,north,,99.00
+B4,2026-12-05,south,3,N/A
+B5,2026-12-05,north,4,82.25
+B5,2026-12-05,north,4,82.25

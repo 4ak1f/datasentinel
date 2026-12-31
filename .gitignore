@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.egg-info/
+dist/
+.env
+baseline.json
+report.html
+quarantine/

@@ -1,0 +1,7 @@
+order_id,date,region,quantity,total
+A1,2026-12-01,north,2,40.00
+A2,2026-12-01,south,1,15.50
+A3,2026-12-02,north,5,99.00
+A4,2026-12-02,south,3,60.00
+A5,2026-12-03,north,4,82.25
+A6,2026-12-03,south,2,31.00
