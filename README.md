@@ -49,6 +49,9 @@ Each line says what is wrong, in which column and, where it can, in which row.
 | Type | error | a number or date column holds something else |
 | Range | warning | a number is well outside what the healthy files held |
 | New category | warning | a column with a few fixed values gains a new one |
+| Renamed column | error | one missing column clearly explains a new one |
+| Lost leading zeros | error | IDs like 00120 arrive as 120 |
+| Same file again | warning | the rows match a file the baseline learned from |
 
 ## Install
 
@@ -92,6 +95,9 @@ flowchart LR
     B --> C --> R[Findings + HTML report]
     C -->|errors| Q[Quarantine copy]
 ```
+
+On real data: replaying 1,143 Johns Hopkins COVID-19 daily reports flagged all 4 column changes, and 1,110 of
+1,136 days raised no error. Details and what is still missing are in [docs/PLAN.md](docs/PLAN.md).
 
 ## Synthetic benchmark
 
