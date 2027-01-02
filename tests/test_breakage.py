@@ -3,7 +3,7 @@
 import pytest
 
 from datasentinel.check import check
-from datasentinel.load import load
+from datasentinel.load import Table, load
 from datasentinel.profile import build
 
 GOOD = [["id", "name", "amount", "account"]] + [
