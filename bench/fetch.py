@@ -33,7 +33,7 @@ def main(data: str) -> None:
         out = root / "versions" / feed["name"]
         if out.exists():
             continue
-        folder = clone(root, feed["repo"]) if not (root / "jhu").exists() or feed["name"] != "jhu-covid" else root / "jhu"
+        folder = clone(root, feed["repo"])
         out.mkdir(parents=True)
         if "folder" in feed:
             files = sorted((folder / feed["folder"]).glob("*.csv"),

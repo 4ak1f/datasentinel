@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import statistics
 from collections import Counter
 from dataclasses import dataclass
 from typing import Any
 
 from .load import Table
-from .profile import as_number, fingerprint, fits
+from .profile import SCIENTIFIC, as_number, fingerprint, fits, is_garbled, is_summary
 
 
 @dataclass(frozen=True)
@@ -23,6 +24,7 @@ class Limits:
     row_change: float = 0.5  # allowed fraction above or below the usual row count
     null_increase: float = 0.05
     range_margin: float = 0.25  # allowed overshoot, as a fraction of the baseline spread
+    scale: float = 20  # a typical value this many times larger or smaller looks like a unit change
 
 
 def _examples(numbers: list[int]) -> str:
@@ -79,6 +81,13 @@ def check(table: Table, baseline: dict[str, Any], limits: Limits | None = None) 
         elif name not in expected:
             add("warning", "new-column", name, "column was not in the baseline")
 
+    before = [name for name in expected if name in table.columns]
+    if [name for name in table.columns if name in expected] != before:
+        add("warning", "column-order", "", "columns are in a different order")
+    mark = baseline.get("delimiter")
+    if mark and table.delimiter and table.delimiter != mark:
+        add("error", "delimiter", "", f"separated by {table.delimiter!r}, baseline used {mark!r}")
+
     total, usual = len(table.rows), baseline["row_count"]
     if total == 0:
         add("error", "row-count", "", "file has no data rows")
@@ -87,6 +96,11 @@ def check(table: Table, baseline: dict[str, Any], limits: Limits | None = None) 
         add("error", "row-count", "", f"{total} rows, usually about {usual:g}")
     if table.ragged_rows:
         add("error", "ragged-row", "", f"{table.ragged_rows} rows have the wrong number of cells")
+
+    if not baseline.get("summary_rows", False):
+        totals = [n for n, row in enumerate(table.rows, 2) if is_summary(row)]
+        if totals:
+            add("error", "summary-row", "", f"a total row is mixed in with the data ({_examples(totals)})")
 
     if fingerprint(table.rows) in baseline.get("files", []):
         add("warning", "stale-file", "", "has the same rows as a file the baseline learned from")
@@ -106,6 +120,18 @@ def check(table: Table, baseline: dict[str, Any], limits: Limits | None = None) 
         if null_rate > spec["null_rate"] + limits.null_increase:
             add("error", "nulls", name, f"{null_rate:.0%} empty, baseline {spec['null_rate']:.0%}")
 
+        if not spec.get("garbled", False):
+            broken = [n for n, v in filled if is_garbled(v)]
+            if broken:
+                add("error", "encoding", name,
+                    f"{len(broken)} values look read with the wrong encoding ({_examples(broken)})")
+
+        if spec["type"] in ("number", "code") and not spec.get("scientific", False):
+            sci = [n for n, v in filled if SCIENTIFIC.fullmatch(v)]
+            if sci:
+                add("error", "scientific-notation", name,
+                    f"{len(sci)} values are in scientific notation ({_examples(sci)})")
+
         if spec["type"] == "code":
             short = [n for n, v in filled if v.isdigit() and len(v) < spec["width"]]
             if short:
@@ -115,6 +141,14 @@ def check(table: Table, baseline: dict[str, Any], limits: Limits | None = None) 
         bad = [n for n, v in filled if not fits(v, spec["type"])]
         if bad:
             add("error", "type", name, f"{len(bad)} values are not a {spec['type']} ({_examples(bad)})")
+
+        if spec["type"] == "number" and spec.get("median"):
+            numbers = [x for _, v in filled if (x := as_number(v)) is not None]
+            if len(numbers) >= 5:
+                ratio = statistics.median(numbers) / spec["median"]
+                if ratio >= limits.scale or 0 < ratio <= 1 / limits.scale:
+                    add("error", "scale", name,
+                        f"typical value is {ratio:g} times the baseline; has the unit changed?")
 
         if spec["type"] == "number":
             margin = (spec["max"] - spec["min"]) * limits.range_margin

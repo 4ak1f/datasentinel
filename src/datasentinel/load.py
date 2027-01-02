@@ -25,6 +25,7 @@ class Table:
     columns: list[str]
     rows: list[list[str]]
     ragged_rows: int = 0
+    delimiter: str = ""  # empty for spreadsheets
 
 
 def load(path: str | Path) -> Table:
@@ -32,6 +33,7 @@ def load(path: str | Path) -> Table:
     if path.stat().st_size > MAX_BYTES:
         raise ValueError(f"{path.name} is larger than {MAX_BYTES // 1024 // 1024} MB")
     suffix = path.suffix.lower()
+    mark = ""
     if suffix == ".csv":
         with path.open(newline="", encoding="utf-8-sig") as handle:
             mark = delimiter(handle.readline())
@@ -62,4 +64,4 @@ def load(path: str | Path) -> Table:
             ragged += 1
             cells = (cells + [""] * len(columns))[: len(columns)]
         rows.append(cells)
-    return Table(columns, rows, ragged)
+    return Table(columns, rows, ragged, mark)

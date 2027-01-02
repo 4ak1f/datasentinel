@@ -85,7 +85,8 @@ class Pandera:
             cases = exc.failure_cases
             found: Problems = set()
             for context, check_name, column, case in zip(
-                cases["schema_context"], cases["check"], cases["column"], cases["failure_case"]
+                cases["schema_context"], cases["check"], cases["column"], cases["failure_case"],
+                strict=False,
             ):
                 name = column if context == "Column" else case
                 found.add((str(check_name).split("(")[0], "" if pd.isna(name) else str(name)))
