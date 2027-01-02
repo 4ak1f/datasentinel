@@ -80,6 +80,44 @@ def infer_type(values: list[str]) -> str:
     return "text"
 
 
+def by_key(table: Table, key: str) -> dict[str, dict[str, str]]:
+    return {row[table.columns.index(key)]: dict(zip(table.columns, row, strict=False)) for row in table.rows}
+
+
+def went_down(old: dict[str, dict[str, str]], new: dict[str, dict[str, str]], column: str) -> list[str]:
+    """Keys whose number is lower in new than in old."""
+    fallen = []
+    for key in old.keys() & new.keys():
+        before, after = as_number(old[key][column]), as_number(new[key][column])
+        if before is not None and after is not None and after < before:
+            fallen.append(key)
+    return sorted(fallen)
+
+
+def history(tables: Sequence[Table], profile: dict[str, Any]) -> dict[str, Any]:
+    """What stays true from one snapshot to the next. Files must be given oldest first."""
+    def identifies(index: int) -> bool:
+        """Filled and different on every row of each file; snapshots repeat keys across files."""
+        cells = [[row[index] for row in t.rows] for t in tables]
+        return all(all(file) and len(set(file)) == len(file) for file in cells)
+
+    columns = enumerate(profile.items())
+    key = next((name for i, (name, spec) in columns if spec["type"] != "number" and identifies(i)), None)
+    if key is None or len(tables) < 2:
+        return {}
+    keyed = [by_key(t, key) for t in tables]
+    pairs = list(zip(keyed, keyed[1:], strict=False))
+    carried = min(len(old.keys() & new.keys()) / max(len(old), 1) for old, new in pairs)
+    rising = []
+    for name, spec in profile.items():
+        if spec["type"] != "number":
+            continue
+        grew = any(went_down(new, old, name) for old, new in pairs)
+        if grew and not any(went_down(old, new, name) for old, new in pairs):
+            rising.append(name)
+    return {"key": key, "carried": carried, "rising": rising}
+
+
 def build(tables: Sequence[Table]) -> dict[str, Any]:
     if not tables:
         raise ValueError("at least one good file is required")
@@ -117,4 +155,5 @@ def build(tables: Sequence[Table]) -> dict[str, Any]:
         "delimiter": tables[0].delimiter,
         "summary_rows": any(map(is_summary, rows)),
         "files": [fingerprint(t.rows) for t in tables],
+        **history(tables, profile),
     }

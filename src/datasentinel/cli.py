@@ -50,12 +50,13 @@ def quarantine(source: Path, folder: Path, findings: list[Finding]) -> Path:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="datasentinel")
     sub = parser.add_subparsers(dest="command", required=True)
-    learn = sub.add_parser("baseline", help="learn from good files")
+    learn = sub.add_parser("baseline", help="learn from good files, oldest first")
     learn.add_argument("files", nargs="+")
     learn.add_argument("-o", "--output", default="baseline.json")
     run = sub.add_parser("check", help="check a new file (exit 1 on errors)")
     run.add_argument("file")
     run.add_argument("-b", "--baseline", default="baseline.json")
+    run.add_argument("--previous", help="the last good snapshot, to find rows and totals that went missing")
     run.add_argument("--html", help="write an HTML report here")
     run.add_argument("--quarantine", help="copy failing files into this folder")
     run.add_argument("--row-change", type=float, default=Limits.row_change)
@@ -68,7 +69,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"baseline written to {args.output}")
             return 0
         saved = json.loads(Path(args.baseline).read_text(encoding="utf-8"))
-        findings = check(load(args.file), saved, Limits(row_change=args.row_change))
+        previous = load(args.previous) if args.previous else None
+        findings = check(load(args.file), saved, Limits(row_change=args.row_change), previous)
         for f in findings:
             print(f"{f.severity.upper():7} {f.rule:14} {f.column:12} {f.message}")
         if args.html:

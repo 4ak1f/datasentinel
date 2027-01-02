@@ -1,0 +1,1282 @@
+{
+ "labelled": [
+  {
+   "dataset": "hospital",
+   "tools": {
+    "datasentinel": {
+     "tp": 15,
+     "fp": 0,
+     "fn": 64,
+     "clean_batches": 5,
+     "clean_batches_raised": 0
+    },
+    "datasentinel --strict": {
+     "tp": 42,
+     "fp": 5,
+     "fn": 37,
+     "clean_batches": 5,
+     "clean_batches_raised": 5
+    },
+    "frictionless": {
+     "tp": 15,
+     "fp": 0,
+     "fn": 64,
+     "clean_batches": 5,
+     "clean_batches_raised": 0
+    },
+    "pandera": {
+     "tp": 15,
+     "fp": 5,
+     "fn": 64,
+     "clean_batches": 5,
+     "clean_batches_raised": 5
+    }
+   }
+  },
+  {
+   "dataset": "beers",
+   "tools": {
+    "datasentinel": {
+     "tp": 44,
+     "fp": 0,
+     "fn": 16,
+     "clean_batches": 12,
+     "clean_batches_raised": 12
+    },
+    "datasentinel --strict": {
+     "tp": 44,
+     "fp": 9,
+     "fn": 16,
+     "clean_batches": 12,
+     "clean_batches_raised": 12
+    },
+    "frictionless": {
+     "tp": 36,
+     "fp": 0,
+     "fn": 24,
+     "clean_batches": 12,
+     "clean_batches_raised": 0
+    },
+    "pandera": {
+     "tp": 36,
+     "fp": 16,
+     "fn": 24,
+     "clean_batches": 12,
+     "clean_batches_raised": 12
+    }
+   }
+  }
+ ],
+ "faults": [
+  {
+   "feed": "jhu-covid",
+   "tools": {
+    "datasentinel": {
+     "drop_column": [
+      12,
+      12
+     ],
+     "rename_column": [
+      12,
+      12
+     ],
+     "swap_columns": [
+      0,
+      12
+     ],
+     "blank_cells": [
+      11,
+      12
+     ],
+     "truncated": [
+      12,
+      12
+     ],
+     "repeated_block": [
+      12,
+      12
+     ],
+     "unit_change": [
+      0,
+      11
+     ],
+     "scientific_notation": [
+      0,
+      0
+     ],
+     "lost_zeros": [
+      0,
+      0
+     ],
+     "date_format": [
+      10,
+      12
+     ],
+     "day_month_swap": [
+      8,
+      12
+     ],
+     "wrong_encoding": [
+      0,
+      0
+     ],
+     "placeholder_text": [
+      12,
+      12
+     ],
+     "total_row": [
+      10,
+      12
+     ],
+     "stale_resend": [
+      0,
+      12
+     ],
+     "semicolons": [
+      0,
+      12
+     ]
+    },
+    "datasentinel --strict": {
+     "drop_column": [
+      12,
+      12
+     ],
+     "rename_column": [
+      12,
+      12
+     ],
+     "swap_columns": [
+      0,
+      12
+     ],
+     "blank_cells": [
+      11,
+      12
+     ],
+     "truncated": [
+      12,
+      12
+     ],
+     "repeated_block": [
+      12,
+      12
+     ],
+     "unit_change": [
+      11,
+      11
+     ],
+     "scientific_notation": [
+      0,
+      0
+     ],
+     "lost_zeros": [
+      0,
+      0
+     ],
+     "date_format": [
+      10,
+      12
+     ],
+     "day_month_swap": [
+      8,
+      12
+     ],
+     "wrong_encoding": [
+      0,
+      0
+     ],
+     "placeholder_text": [
+      12,
+      12
+     ],
+     "total_row": [
+      12,
+      12
+     ],
+     "stale_resend": [
+      12,
+      12
+     ],
+     "semicolons": [
+      0,
+      12
+     ]
+    },
+    "frictionless": {
+     "drop_column": [
+      12,
+      12
+     ],
+     "rename_column": [
+      12,
+      12
+     ],
+     "swap_columns": [
+      12,
+      12
+     ],
+     "blank_cells": [
+      0,
+      12
+     ],
+     "truncated": [
+      0,
+      12
+     ],
+     "repeated_block": [
+      0,
+      12
+     ],
+     "unit_change": [
+      5,
+      11
+     ],
+     "scientific_notation": [
+      0,
+      0
+     ],
+     "lost_zeros": [
+      0,
+      0
+     ],
+     "date_format": [
+      10,
+      12
+     ],
+     "day_month_swap": [
+      8,
+      12
+     ],
+     "wrong_encoding": [
+      0,
+      0
+     ],
+     "placeholder_text": [
+      12,
+      12
+     ],
+     "total_row": [
+      10,
+      12
+     ],
+     "stale_resend": [
+      0,
+      12
+     ],
+     "semicolons": [
+      0,
+      12
+     ]
+    },
+    "pandera": {
+     "drop_column": [
+      12,
+      12
+     ],
+     "rename_column": [
+      12,
+      12
+     ],
+     "swap_columns": [
+      0,
+      12
+     ],
+     "blank_cells": [
+      4,
+      12
+     ],
+     "truncated": [
+      0,
+      12
+     ],
+     "repeated_block": [
+      0,
+      12
+     ],
+     "unit_change": [
+      4,
+      11
+     ],
+     "scientific_notation": [
+      0,
+      0
+     ],
+     "lost_zeros": [
+      0,
+      0
+     ],
+     "date_format": [
+      0,
+      12
+     ],
+     "day_month_swap": [
+      0,
+      12
+     ],
+     "wrong_encoding": [
+      0,
+      0
+     ],
+     "placeholder_text": [
+      6,
+      12
+     ],
+     "total_row": [
+      12,
+      12
+     ],
+     "stale_resend": [
+      0,
+      12
+     ],
+     "semicolons": [
+      12,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "feed": "airport-codes",
+   "tools": {
+    "datasentinel": {
+     "drop_column": [
+      12,
+      12
+     ],
+     "rename_column": [
+      12,
+      12
+     ],
+     "swap_columns": [
+      0,
+      12
+     ],
+     "blank_cells": [
+      11,
+      12
+     ],
+     "truncated": [
+      12,
+      12
+     ],
+     "repeated_block": [
+      12,
+      12
+     ],
+     "unit_change": [
+      0,
+      12
+     ],
+     "scientific_notation": [
+      0,
+      0
+     ],
+     "lost_zeros": [
+      0,
+      0
+     ],
+     "date_format": [
+      0,
+      0
+     ],
+     "day_month_swap": [
+      0,
+      0
+     ],
+     "wrong_encoding": [
+      0,
+      12
+     ],
+     "placeholder_text": [
+      12,
+      12
+     ],
+     "total_row": [
+      0,
+      12
+     ],
+     "stale_resend": [
+      0,
+      12
+     ],
+     "semicolons": [
+      0,
+      12
+     ]
+    },
+    "datasentinel --strict": {
+     "drop_column": [
+      12,
+      12
+     ],
+     "rename_column": [
+      12,
+      12
+     ],
+     "swap_columns": [
+      0,
+      12
+     ],
+     "blank_cells": [
+      11,
+      12
+     ],
+     "truncated": [
+      12,
+      12
+     ],
+     "repeated_block": [
+      12,
+      12
+     ],
+     "unit_change": [
+      12,
+      12
+     ],
+     "scientific_notation": [
+      0,
+      0
+     ],
+     "lost_zeros": [
+      0,
+      0
+     ],
+     "date_format": [
+      0,
+      0
+     ],
+     "day_month_swap": [
+      0,
+      0
+     ],
+     "wrong_encoding": [
+      0,
+      12
+     ],
+     "placeholder_text": [
+      12,
+      12
+     ],
+     "total_row": [
+      12,
+      12
+     ],
+     "stale_resend": [
+      12,
+      12
+     ],
+     "semicolons": [
+      0,
+      12
+     ]
+    },
+    "frictionless": {
+     "drop_column": [
+      12,
+      12
+     ],
+     "rename_column": [
+      12,
+      12
+     ],
+     "swap_columns": [
+      12,
+      12
+     ],
+     "blank_cells": [
+      0,
+      12
+     ],
+     "truncated": [
+      0,
+      12
+     ],
+     "repeated_block": [
+      0,
+      12
+     ],
+     "unit_change": [
+      12,
+      12
+     ],
+     "scientific_notation": [
+      0,
+      0
+     ],
+     "lost_zeros": [
+      0,
+      0
+     ],
+     "date_format": [
+      0,
+      0
+     ],
+     "day_month_swap": [
+      0,
+      0
+     ],
+     "wrong_encoding": [
+      0,
+      12
+     ],
+     "placeholder_text": [
+      12,
+      12
+     ],
+     "total_row": [
+      12,
+      12
+     ],
+     "stale_resend": [
+      0,
+      12
+     ],
+     "semicolons": [
+      0,
+      12
+     ]
+    },
+    "pandera": {
+     "drop_column": [
+      12,
+      12
+     ],
+     "rename_column": [
+      12,
+      12
+     ],
+     "swap_columns": [
+      0,
+      12
+     ],
+     "blank_cells": [
+      7,
+      12
+     ],
+     "truncated": [
+      0,
+      12
+     ],
+     "repeated_block": [
+      0,
+      12
+     ],
+     "unit_change": [
+      12,
+      12
+     ],
+     "scientific_notation": [
+      0,
+      0
+     ],
+     "lost_zeros": [
+      0,
+      0
+     ],
+     "date_format": [
+      0,
+      0
+     ],
+     "day_month_swap": [
+      0,
+      0
+     ],
+     "wrong_encoding": [
+      0,
+      12
+     ],
+     "placeholder_text": [
+      0,
+      12
+     ],
+     "total_row": [
+      12,
+      12
+     ],
+     "stale_resend": [
+      0,
+      12
+     ],
+     "semicolons": [
+      12,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "feed": "vix",
+   "tools": {
+    "datasentinel": {
+     "drop_column": [
+      12,
+      12
+     ],
+     "rename_column": [
+      12,
+      12
+     ],
+     "swap_columns": [
+      0,
+      12
+     ],
+     "blank_cells": [
+      12,
+      12
+     ],
+     "truncated": [
+      12,
+      12
+     ],
+     "repeated_block": [
+      12,
+      12
+     ],
+     "unit_change": [
+      0,
+      12
+     ],
+     "scientific_notation": [
+      0,
+      0
+     ],
+     "lost_zeros": [
+      0,
+      0
+     ],
+     "date_format": [
+      12,
+      12
+     ],
+     "day_month_swap": [
+      12,
+      12
+     ],
+     "wrong_encoding": [
+      0,
+      0
+     ],
+     "placeholder_text": [
+      12,
+      12
+     ],
+     "total_row": [
+      12,
+      12
+     ],
+     "stale_resend": [
+      0,
+      12
+     ],
+     "semicolons": [
+      0,
+      12
+     ]
+    },
+    "datasentinel --strict": {
+     "drop_column": [
+      12,
+      12
+     ],
+     "rename_column": [
+      12,
+      12
+     ],
+     "swap_columns": [
+      0,
+      12
+     ],
+     "blank_cells": [
+      12,
+      12
+     ],
+     "truncated": [
+      12,
+      12
+     ],
+     "repeated_block": [
+      12,
+      12
+     ],
+     "unit_change": [
+      12,
+      12
+     ],
+     "scientific_notation": [
+      0,
+      0
+     ],
+     "lost_zeros": [
+      0,
+      0
+     ],
+     "date_format": [
+      12,
+      12
+     ],
+     "day_month_swap": [
+      12,
+      12
+     ],
+     "wrong_encoding": [
+      0,
+      0
+     ],
+     "placeholder_text": [
+      12,
+      12
+     ],
+     "total_row": [
+      12,
+      12
+     ],
+     "stale_resend": [
+      12,
+      12
+     ],
+     "semicolons": [
+      0,
+      12
+     ]
+    },
+    "frictionless": {
+     "drop_column": [
+      12,
+      12
+     ],
+     "rename_column": [
+      12,
+      12
+     ],
+     "swap_columns": [
+      12,
+      12
+     ],
+     "blank_cells": [
+      0,
+      12
+     ],
+     "truncated": [
+      0,
+      12
+     ],
+     "repeated_block": [
+      0,
+      12
+     ],
+     "unit_change": [
+      0,
+      12
+     ],
+     "scientific_notation": [
+      0,
+      0
+     ],
+     "lost_zeros": [
+      0,
+      0
+     ],
+     "date_format": [
+      12,
+      12
+     ],
+     "day_month_swap": [
+      12,
+      12
+     ],
+     "wrong_encoding": [
+      0,
+      0
+     ],
+     "placeholder_text": [
+      12,
+      12
+     ],
+     "total_row": [
+      12,
+      12
+     ],
+     "stale_resend": [
+      0,
+      12
+     ],
+     "semicolons": [
+      0,
+      12
+     ]
+    },
+    "pandera": {
+     "drop_column": [
+      12,
+      12
+     ],
+     "rename_column": [
+      12,
+      12
+     ],
+     "swap_columns": [
+      0,
+      12
+     ],
+     "blank_cells": [
+      12,
+      12
+     ],
+     "truncated": [
+      0,
+      12
+     ],
+     "repeated_block": [
+      0,
+      12
+     ],
+     "unit_change": [
+      12,
+      12
+     ],
+     "scientific_notation": [
+      0,
+      0
+     ],
+     "lost_zeros": [
+      0,
+      0
+     ],
+     "date_format": [
+      0,
+      12
+     ],
+     "day_month_swap": [
+      0,
+      12
+     ],
+     "wrong_encoding": [
+      0,
+      0
+     ],
+     "placeholder_text": [
+      12,
+      12
+     ],
+     "total_row": [
+      12,
+      12
+     ],
+     "stale_resend": [
+      0,
+      12
+     ],
+     "semicolons": [
+      12,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "feed": "sp500",
+   "tools": {
+    "datasentinel": {
+     "drop_column": [
+      12,
+      12
+     ],
+     "rename_column": [
+      12,
+      12
+     ],
+     "swap_columns": [
+      0,
+      12
+     ],
+     "blank_cells": [
+      12,
+      12
+     ],
+     "truncated": [
+      12,
+      12
+     ],
+     "repeated_block": [
+      12,
+      12
+     ],
+     "unit_change": [
+      0,
+      12
+     ],
+     "scientific_notation": [
+      0,
+      0
+     ],
+     "lost_zeros": [
+      0,
+      0
+     ],
+     "date_format": [
+      12,
+      12
+     ],
+     "day_month_swap": [
+      12,
+      12
+     ],
+     "wrong_encoding": [
+      0,
+      12
+     ],
+     "placeholder_text": [
+      5,
+      12
+     ],
+     "total_row": [
+      0,
+      12
+     ],
+     "stale_resend": [
+      0,
+      12
+     ],
+     "semicolons": [
+      0,
+      12
+     ]
+    },
+    "datasentinel --strict": {
+     "drop_column": [
+      12,
+      12
+     ],
+     "rename_column": [
+      12,
+      12
+     ],
+     "swap_columns": [
+      0,
+      12
+     ],
+     "blank_cells": [
+      12,
+      12
+     ],
+     "truncated": [
+      12,
+      12
+     ],
+     "repeated_block": [
+      12,
+      12
+     ],
+     "unit_change": [
+      6,
+      12
+     ],
+     "scientific_notation": [
+      0,
+      0
+     ],
+     "lost_zeros": [
+      0,
+      0
+     ],
+     "date_format": [
+      12,
+      12
+     ],
+     "day_month_swap": [
+      12,
+      12
+     ],
+     "wrong_encoding": [
+      0,
+      12
+     ],
+     "placeholder_text": [
+      5,
+      12
+     ],
+     "total_row": [
+      11,
+      12
+     ],
+     "stale_resend": [
+      12,
+      12
+     ],
+     "semicolons": [
+      0,
+      12
+     ]
+    },
+    "frictionless": {
+     "drop_column": [
+      12,
+      12
+     ],
+     "rename_column": [
+      12,
+      12
+     ],
+     "swap_columns": [
+      12,
+      12
+     ],
+     "blank_cells": [
+      0,
+      12
+     ],
+     "truncated": [
+      0,
+      12
+     ],
+     "repeated_block": [
+      0,
+      12
+     ],
+     "unit_change": [
+      6,
+      12
+     ],
+     "scientific_notation": [
+      0,
+      0
+     ],
+     "lost_zeros": [
+      0,
+      0
+     ],
+     "date_format": [
+      12,
+      12
+     ],
+     "day_month_swap": [
+      12,
+      12
+     ],
+     "wrong_encoding": [
+      0,
+      12
+     ],
+     "placeholder_text": [
+      5,
+      12
+     ],
+     "total_row": [
+      11,
+      12
+     ],
+     "stale_resend": [
+      1,
+      12
+     ],
+     "semicolons": [
+      0,
+      12
+     ]
+    },
+    "pandera": {
+     "drop_column": [
+      12,
+      12
+     ],
+     "rename_column": [
+      12,
+      12
+     ],
+     "swap_columns": [
+      0,
+      12
+     ],
+     "blank_cells": [
+      12,
+      12
+     ],
+     "truncated": [
+      0,
+      12
+     ],
+     "repeated_block": [
+      0,
+      12
+     ],
+     "unit_change": [
+      4,
+      12
+     ],
+     "scientific_notation": [
+      0,
+      0
+     ],
+     "lost_zeros": [
+      0,
+      0
+     ],
+     "date_format": [
+      0,
+      12
+     ],
+     "day_month_swap": [
+      0,
+      12
+     ],
+     "wrong_encoding": [
+      0,
+      12
+     ],
+     "placeholder_text": [
+      11,
+      12
+     ],
+     "total_row": [
+      12,
+      12
+     ],
+     "stale_resend": [
+      0,
+      12
+     ],
+     "semicolons": [
+      12,
+      12
+     ]
+    }
+   }
+  }
+ ],
+ "replay": [
+  {
+   "feed": "jhu-covid",
+   "tools": {
+    "datasentinel": {
+     "checked": 86,
+     "raised": 16,
+     "header_changes": 4,
+     "header_changes_caught": 2,
+     "seconds": 18.3
+    },
+    "datasentinel --strict": {
+     "checked": 86,
+     "raised": 40,
+     "header_changes": 4,
+     "header_changes_caught": 4,
+     "seconds": 18.4
+    },
+    "frictionless": {
+     "checked": 86,
+     "raised": 4,
+     "header_changes": 4,
+     "header_changes_caught": 4,
+     "seconds": 8.3
+    },
+    "pandera": {
+     "checked": 86,
+     "raised": 86,
+     "header_changes": 4,
+     "header_changes_caught": 4,
+     "seconds": 4.1
+    }
+   }
+  },
+  {
+   "feed": "airport-codes",
+   "tools": {
+    "datasentinel": {
+     "checked": 55,
+     "raised": 0,
+     "header_changes": 0,
+     "header_changes_caught": 0,
+     "seconds": 261.8
+    },
+    "datasentinel --strict": {
+     "checked": 55,
+     "raised": 0,
+     "header_changes": 0,
+     "header_changes_caught": 0,
+     "seconds": 261.5
+    },
+    "frictionless": {
+     "checked": 55,
+     "raised": 0,
+     "header_changes": 0,
+     "header_changes_caught": 0,
+     "seconds": 52.3
+    },
+    "pandera": {
+     "checked": 55,
+     "raised": 0,
+     "header_changes": 0,
+     "header_changes_caught": 0,
+     "seconds": 58.0
+    }
+   }
+  },
+  {
+   "feed": "vix",
+   "tools": {
+    "datasentinel": {
+     "checked": 55,
+     "raised": 0,
+     "header_changes": 0,
+     "header_changes_caught": 0,
+     "seconds": 18.6
+    },
+    "datasentinel --strict": {
+     "checked": 55,
+     "raised": 0,
+     "header_changes": 0,
+     "header_changes_caught": 0,
+     "seconds": 20.8
+    },
+    "frictionless": {
+     "checked": 55,
+     "raised": 0,
+     "header_changes": 0,
+     "header_changes_caught": 0,
+     "seconds": 15.3
+    },
+    "pandera": {
+     "checked": 55,
+     "raised": 0,
+     "header_changes": 0,
+     "header_changes_caught": 0,
+     "seconds": 2.7
+    }
+   }
+  },
+  {
+   "feed": "sp500",
+   "tools": {
+    "datasentinel": {
+     "checked": 55,
+     "raised": 2,
+     "header_changes": 2,
+     "header_changes_caught": 1,
+     "seconds": 1.4
+    },
+    "datasentinel --strict": {
+     "checked": 55,
+     "raised": 5,
+     "header_changes": 2,
+     "header_changes_caught": 2,
+     "seconds": 1.4
+    },
+    "frictionless": {
+     "checked": 55,
+     "raised": 4,
+     "header_changes": 2,
+     "header_changes_caught": 2,
+     "seconds": 3.2
+    },
+    "pandera": {
+     "checked": 55,
+     "raised": 9,
+     "header_changes": 2,
+     "header_changes_caught": 1,
+     "seconds": 1.0
+    }
+   }
+  }
+ ]
+}

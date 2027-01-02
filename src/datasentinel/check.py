@@ -8,7 +8,16 @@ from dataclasses import dataclass
 from typing import Any
 
 from .load import Table
-from .profile import SCIENTIFIC, as_number, fingerprint, fits, is_garbled, is_summary
+from .profile import (
+    SCIENTIFIC,
+    as_number,
+    by_key,
+    fingerprint,
+    fits,
+    is_garbled,
+    is_summary,
+    went_down,
+)
 
 
 @dataclass(frozen=True)
@@ -24,6 +33,7 @@ class Limits:
     row_change: float = 0.5  # allowed fraction above or below the usual row count
     null_increase: float = 0.05
     range_margin: float = 0.25  # allowed overshoot, as a fraction of the baseline spread
+    vanished: float = 0.05  # allowed fraction of the previous file's keys that may disappear
     scale: float = 20  # a typical value this many times larger or smaller looks like a unit change
 
 
@@ -63,7 +73,33 @@ def _renames(table: Table, expected: dict[str, Any]) -> dict[str, str]:
     return renames
 
 
-def check(table: Table, baseline: dict[str, Any], limits: Limits | None = None) -> list[Finding]:
+def _since(table: Table, previous: Table, baseline: dict[str, Any], limits: Limits) -> list[Finding]:
+    """Compare a snapshot with the one before it, matching rows by the key column."""
+    key = baseline.get("key")
+    # Only files that carried nearly every row forward are snapshots; others are batches of new rows.
+    if not key or baseline["carried"] < 1 - limits.vanished:
+        return []
+    if key not in table.columns or key not in previous.columns:
+        return []
+    old, new = by_key(previous, key), by_key(table, key)
+    found = []
+    gone = sorted(old.keys() - new.keys())
+    if len(gone) > len(old) * limits.vanished:
+        message = f"{len(gone)} rows from the previous file are gone, such as {', '.join(gone[:3])}"
+        found.append(Finding("error", "vanished-rows", key, message))
+    for name in baseline["rising"]:
+        if name in table.columns and name in previous.columns and (fallen := went_down(old, new, name)):
+            message = f"{len(fallen)} values went down, such as {', '.join(fallen[:3])}"
+            found.append(Finding("warning", "decreased", name, message))
+    return found
+
+
+def check(
+    table: Table,
+    baseline: dict[str, Any],
+    limits: Limits | None = None,
+    previous: Table | None = None,
+) -> list[Finding]:
     limits = limits or Limits()
     found: list[Finding] = []
 
@@ -104,6 +140,9 @@ def check(table: Table, baseline: dict[str, Any], limits: Limits | None = None) 
 
     if fingerprint(table.rows) in baseline.get("files", []):
         add("warning", "stale-file", "", "has the same rows as a file the baseline learned from")
+
+    if previous is not None:
+        found += _since(table, previous, baseline, limits)
 
     copies = sum(n - 1 for n in Counter(tuple(r) for r in table.rows).values())
     if copies:
