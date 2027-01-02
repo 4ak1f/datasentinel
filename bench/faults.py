@@ -73,7 +73,9 @@ def unit_change(rows, rng):
 
 def scientific_notation(rows, rng):
     long = columns_where(rows, lambda v: v.isdigit() and len(v) >= 6)
-    return _map(rows, rng.choice(long), lambda v: f"{int(v):.2E}") if long else None
+    if not long:
+        return None
+    return _map(rows, rng.choice(long), lambda v: f"{int(v):.2E}" if v.isdigit() else v)
 
 
 def lost_zeros(rows, rng):
