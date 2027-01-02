@@ -52,6 +52,15 @@ def is_garbled(text: str) -> bool:
     return True
 
 
+def any_garbled(values: list[str]) -> bool:
+    # Most columns are plain ASCII, which one pass over the joined text settles.
+    return not "".join(values).isascii() and any(map(is_garbled, values))
+
+
+def scientific(values: list[str]) -> list[bool]:
+    return [("+" in v) and SCIENTIFIC.fullmatch(v) is not None for v in values]
+
+
 def is_summary(row: list[str]) -> bool:
     first = next((v for v in row if v), "")
     return first.casefold().rstrip(":") in SUMMARY_LABELS
@@ -145,8 +154,8 @@ def build(tables: Sequence[Table]) -> dict[str, Any]:
                 column["categories"] = distinct
         distinct_all = len(set(filled)) == len(filled) == len(rows)
         column["unique"] = column["type"] in ("text", "code") and distinct_all
-        column["garbled"] = any(map(is_garbled, filled))
-        column["scientific"] = any(SCIENTIFIC.fullmatch(v) for v in filled)
+        column["garbled"] = any_garbled(filled)
+        column["scientific"] = any(scientific(filled))
         profile[name] = column
     return {
         "version": 1,

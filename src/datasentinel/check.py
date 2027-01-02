@@ -9,13 +9,13 @@ from typing import Any
 
 from .load import Table
 from .profile import (
-    SCIENTIFIC,
     as_number,
     by_key,
     fingerprint,
     fits,
     is_garbled,
     is_summary,
+    scientific,
     went_down,
 )
 
@@ -34,7 +34,7 @@ class Limits:
     null_increase: float = 0.05
     range_margin: float = 0.25  # allowed overshoot, as a fraction of the baseline spread
     vanished: float = 0.05  # allowed fraction of the previous file's keys that may disappear
-    scale: float = 20  # a typical value this many times larger or smaller looks like a unit change
+    scale: float = 50  # a typical value this many times larger or smaller looks like a unit change
 
 
 def _examples(numbers: list[int]) -> str:
@@ -159,14 +159,15 @@ def check(
         if null_rate > spec["null_rate"] + limits.null_increase:
             add("error", "nulls", name, f"{null_rate:.0%} empty, baseline {spec['null_rate']:.0%}")
 
-        if not spec.get("garbled", False):
+        if not spec.get("garbled", False) and not "".join(v for _, v in filled).isascii():
             broken = [n for n, v in filled if is_garbled(v)]
             if broken:
                 add("error", "encoding", name,
                     f"{len(broken)} values look read with the wrong encoding ({_examples(broken)})")
 
         if spec["type"] in ("number", "code") and not spec.get("scientific", False):
-            sci = [n for n, v in filled if SCIENTIFIC.fullmatch(v)]
+            marks = scientific([v for _, v in filled])
+            sci = [n for (n, _), hit in zip(filled, marks, strict=True) if hit]
             if sci:
                 add("error", "scientific-notation", name,
                     f"{len(sci)} values are in scientific notation ({_examples(sci)})")
