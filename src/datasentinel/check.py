@@ -59,12 +59,20 @@ def _looks_like(values: list[str], spec: dict[str, Any]) -> bool:
     return True
 
 
+def _spelled(name: str) -> str:
+    return "".join(c for c in name.casefold() if c.isalnum())
+
+
 def _renames(table: Table, expected: dict[str, Any]) -> dict[str, str]:
     """Map new column name to the missing one it replaces, only when there is a single candidate."""
     gone = [name for name in expected if name not in table.columns]
     renames: dict[str, str] = {}
+    for name in table.columns:
+        same = [old for old in gone if _spelled(old) == _spelled(name)]
+        if name not in expected and len(same) == 1 and same[0] not in renames.values():
+            renames[name] = same[0]
     for index, name in enumerate(table.columns):
-        if name in expected:
+        if name in expected or name in renames:
             continue
         values = [row[index] for row in table.rows if row[index]]
         matches = [old for old in gone if _looks_like(values, expected[old])]

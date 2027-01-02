@@ -69,3 +69,10 @@ def test_old_baseline_without_new_fields_still_works(tmp_path, baseline):
         spec.pop("median", None)
         spec.pop("garbled", None)
     assert findings(tmp_path, baseline, GOOD, ";") == {("warning", "stale-file")}
+
+
+def test_a_header_that_only_changed_punctuation_is_a_rename():
+    baseline = build([Table(["Country/Region", "Last Update"], [["China", "a"], ["Italy", "b"]])])
+    table = Table(["Country_Region", "last_update"], [["China", "c"], ["Italy", "d"]])
+    renamed = {f.column for f in check(table, baseline) if f.rule == "renamed-column"}
+    assert renamed == {"Country/Region", "Last Update"}
