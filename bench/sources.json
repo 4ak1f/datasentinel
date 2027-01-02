@@ -1,0 +1,19 @@
+{
+ "feeds": [
+  {"name": "jhu-covid", "repo": "CSSEGISandData/COVID-19", "commit": "4360e50", "licence": "CC BY 4.0", "folder": "csse_covid_19_data/csse_covid_19_daily_reports", "split": "dev"},
+  {"name": "airport-codes", "repo": "datasets/airport-codes", "commit": "3682bbb", "licence": "ODC PDDL 1.0", "path": "data/airport-codes.csv", "split": "dev"},
+  {"name": "vix", "repo": "datasets/finance-vix", "commit": "5d5a85f", "licence": "ODC PDDL 1.0", "path": "data/vix-daily.csv", "split": "dev"},
+  {"name": "sp500", "repo": "datasets/s-and-p-500-companies", "commit": "002c134", "licence": "CC BY-SA 4.0", "path": "data/constituents.csv", "split": "dev"},
+  {"name": "nasdaq", "repo": "datasets/nasdaq-listings", "commit": "477d60e", "licence": "ODC PDDL 1.0", "path": "data/nasdaq-listed.csv", "split": "test"},
+  {"name": "oil-wti", "repo": "datasets/oil-prices", "commit": "b7c1185", "licence": "ODC PDDL 1.0, US EIA public domain", "path": "data/wti-daily.csv", "split": "test"},
+  {"name": "natural-gas", "repo": "datasets/natural-gas", "commit": "9926e4b", "licence": "ODC PDDL 1.0", "path": "data/daily.csv", "split": "test"},
+  {"name": "gold", "repo": "datasets/gold-prices", "commit": "961697a", "licence": "ODC PDDL 1.0, World Bank CC BY 4.0", "path": "data/monthly.csv", "split": "test"},
+  {"name": "exchange-rates", "repo": "datasets/exchange-rates", "commit": "d0c1bf7", "licence": "ODC PDDL 1.0", "path": "data/daily.csv", "split": "test"},
+  {"name": "country-codes", "repo": "datasets/country-codes", "commit": "a3a87ce", "licence": "ODC PDDL 1.0, mixed sources (see upstream)", "path": "data/country-codes.csv", "split": "test"}
+ ],
+ "labelled": [
+  {"name": "hospital", "split": "dev"}, {"name": "beers", "split": "dev"},
+  {"name": "flights", "split": "test"}, {"name": "rayyan", "split": "test"}, {"name": "movies_1", "split": "test"}
+ ],
+ "labelled_source": {"repo": "BigDaMa/raha", "commit": "7be1334b", "licence": "Apache-2.0"}
+}
