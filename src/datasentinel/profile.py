@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 import statistics
 from collections.abc import Sequence
@@ -29,7 +31,18 @@ def is_date(text: str) -> bool:
     return len(text) >= 10
 
 
+def is_code(values: list[str]) -> bool:
+    """Digits kept as text, such as 00120: at least one starts with a zero."""
+    return all(v.isdigit() for v in values) and any(len(v) > 1 and v[0] == "0" for v in values)
+
+
+def fingerprint(rows: list[list[str]]) -> str:
+    return hashlib.sha256(json.dumps(sorted(rows)).encode()).hexdigest()
+
+
 def fits(text: str, kind: str) -> bool:
+    if kind == "code":
+        return text.isdigit()
     if kind == "number":
         return as_number(text) is not None
     if kind == "date":
@@ -38,6 +51,8 @@ def fits(text: str, kind: str) -> bool:
 
 
 def infer_type(values: list[str]) -> str:
+    if values and is_code(values):
+        return "code"
     for kind in ("number", "date"):
         if values and all(fits(v, kind) for v in values):
             return kind
@@ -57,19 +72,24 @@ def build(tables: Sequence[Table]) -> dict[str, Any]:
     for index, name in enumerate(columns):
         filled = [r[index] for r in rows if r[index]]
         column: dict[str, Any] = {"type": infer_type(filled), "null_rate": 1 - len(filled) / len(rows)}
+        if column["type"] == "code":
+            column["width"] = min(len(v) for v in filled)
+        distinct = sorted(set(filled))
+        if len(distinct) <= MAX_CATEGORIES:
+            column["seen"] = distinct
         if column["type"] == "number":
             numbers = [float(v) for v in filled]
             column.update(min=min(numbers), max=max(numbers))
         elif column["type"] == "text":
-            distinct = sorted(set(filled))
             # Only treat a column as categorical when values clearly repeat.
             if len(distinct) <= MAX_CATEGORIES and len(filled) >= 3 * len(distinct):
                 column["categories"] = distinct
         distinct_all = len(set(filled)) == len(filled) == len(rows)
-        column["unique"] = column["type"] == "text" and distinct_all
+        column["unique"] = column["type"] in ("text", "code") and distinct_all
         profile[name] = column
     return {
         "version": 1,
         "row_count": statistics.median(len(t.rows) for t in tables),
         "columns": profile,
+        "files": [fingerprint(t.rows) for t in tables],
     }

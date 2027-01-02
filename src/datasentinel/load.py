@@ -11,6 +11,15 @@ from openpyxl import load_workbook
 MAX_BYTES = 50 * 1024 * 1024
 
 
+def delimiter(header: str) -> str:
+    """Comma, unless the header line has none and is clearly split by something else."""
+    if "," not in header:
+        for mark in (";", "\t", "|"):
+            if mark in header:
+                return mark
+    return ","
+
+
 @dataclass
 class Table:
     columns: list[str]
@@ -25,7 +34,9 @@ def load(path: str | Path) -> Table:
     suffix = path.suffix.lower()
     if suffix == ".csv":
         with path.open(newline="", encoding="utf-8-sig") as handle:
-            raw = list(csv.reader(handle))
+            mark = delimiter(handle.readline())
+            handle.seek(0)
+            raw = list(csv.reader(handle, delimiter=mark))
     elif suffix == ".xlsx":
         book = load_workbook(path, read_only=True, data_only=True)
         try:

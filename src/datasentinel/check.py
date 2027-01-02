@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .load import Table
-from .profile import as_number, fits
+from .profile import as_number, fingerprint, fits
 
 
 @dataclass(frozen=True)
@@ -29,6 +29,38 @@ def _examples(numbers: list[int]) -> str:
     return "rows " + ", ".join(map(str, numbers[:5])) + ("..." if len(numbers) > 5 else "")
 
 
+def _looks_like(values: list[str], spec: dict[str, Any]) -> bool:
+    """Could these values belong to the column described by spec?"""
+    if not values:
+        return False
+    if spec["type"] == "text":
+        seen = set(spec.get("seen", []))
+        found = set(values)
+        return len(seen) > 0 and len(found & seen) * 2 >= len(found)
+    if not all(fits(v, spec["type"]) for v in values):
+        return False
+    if spec["type"] == "number":
+        numbers = [x for v in values if (x := as_number(v)) is not None]
+        lowest, highest = float(spec["min"]), float(spec["max"])
+        spread = highest - lowest
+        return lowest - spread <= min(numbers) and max(numbers) <= highest + spread
+    return True
+
+
+def _renames(table: Table, expected: dict[str, Any]) -> dict[str, str]:
+    """Map new column name to the missing one it replaces, only when there is a single candidate."""
+    gone = [name for name in expected if name not in table.columns]
+    renames: dict[str, str] = {}
+    for index, name in enumerate(table.columns):
+        if name in expected:
+            continue
+        values = [row[index] for row in table.rows if row[index]]
+        matches = [old for old in gone if _looks_like(values, expected[old])]
+        if len(matches) == 1 and matches[0] not in renames.values():
+            renames[name] = matches[0]
+    return renames
+
+
 def check(table: Table, baseline: dict[str, Any], limits: Limits | None = None) -> list[Finding]:
     limits = limits or Limits()
     found: list[Finding] = []
@@ -37,11 +69,14 @@ def check(table: Table, baseline: dict[str, Any], limits: Limits | None = None) 
         found.append(Finding(severity, rule, column, message))
 
     expected: dict[str, Any] = baseline["columns"]
+    renames = _renames(table, expected)
     for name in expected:
-        if name not in table.columns:
+        if name not in table.columns and name not in renames.values():
             add("error", "missing-column", name, "column is missing")
     for name in table.columns:
-        if name not in expected:
+        if name in renames:
+            add("error", "renamed-column", renames[name], f"now appears to be called {name}")
+        elif name not in expected:
             add("warning", "new-column", name, "column was not in the baseline")
 
     total, usual = len(table.rows), baseline["row_count"]
@@ -53,11 +88,15 @@ def check(table: Table, baseline: dict[str, Any], limits: Limits | None = None) 
     if table.ragged_rows:
         add("error", "ragged-row", "", f"{table.ragged_rows} rows have the wrong number of cells")
 
+    if fingerprint(table.rows) in baseline.get("files", []):
+        add("warning", "stale-file", "", "has the same rows as a file the baseline learned from")
+
     copies = sum(n - 1 for n in Counter(tuple(r) for r in table.rows).values())
     if copies:
         add("error", "duplicate-row", "", f"{copies} rows are exact copies")
 
-    for index, name in enumerate(table.columns):
+    for index, header in enumerate(table.columns):
+        name = renames.get(header, header)
         if name not in expected:
             continue
         spec = expected[name]
@@ -66,6 +105,12 @@ def check(table: Table, baseline: dict[str, Any], limits: Limits | None = None) 
         null_rate = 1 - len(filled) / total
         if null_rate > spec["null_rate"] + limits.null_increase:
             add("error", "nulls", name, f"{null_rate:.0%} empty, baseline {spec['null_rate']:.0%}")
+
+        if spec["type"] == "code":
+            short = [n for n, v in filled if v.isdigit() and len(v) < spec["width"]]
+            if short:
+                add("error", "leading-zero", name,
+                    f"{len(short)} values seem to have lost leading zeros ({_examples(short)})")
 
         bad = [n for n, v in filled if not fits(v, spec["type"])]
         if bad:
