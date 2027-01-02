@@ -39,10 +39,10 @@ def history(files: list[Path], i: int) -> list[Path]:
     return [p for p in window if header(p) == header(window[-1])]
 
 
-def replay(job: tuple[str, str]) -> dict:
+def replay(job: tuple[str, str, int | None]) -> dict:
     """Real successive versions: how often each tool raises a problem, and does it see header changes."""
-    folder, name = job
-    files = sorted((Path(folder) / "versions" / name).glob("*.csv"))
+    folder, name, limit = job
+    files = sorted((Path(folder) / "versions" / name).glob("*.csv"))[-limit if limit else 0 :]
     out = {}
     for cls in TOOLS:
         tool, seconds = cls(), 0.0
@@ -148,17 +148,21 @@ def main() -> None:
     parser.add_argument("data")
     parser.add_argument("--label", default="current")
     parser.add_argument("--split", choices=["dev", "test", "all"], default="all")
+    parser.add_argument("--tools", help="comma separated, default all")
     args = parser.parse_args()
+    if args.tools:
+        TOOLS[:] = [t for t in TOOLS if t.name in args.tools.split(",")]
     sources = json.loads((HERE / "sources.json").read_text(encoding="utf-8"))
     wanted = {"dev", "test"} if args.split == "all" else {args.split}
     data = str(Path(args.data).resolve())
     feeds = [(data, f["name"]) for f in sources["feeds"] if f["split"] in wanted]
+    limits = {f["name"]: f.get("replay_versions") for f in sources["feeds"]}
     tables = [(data, f["name"]) for f in sources["labelled"] if f["split"] in wanted]
     with ProcessPoolExecutor() as pool:
         result = {
             "labelled": list(pool.map(labelled, tables)),
             "faults": list(pool.map(injected, feeds)),
-            "replay": list(pool.map(replay, feeds)),
+            "replay": list(pool.map(replay, [(*feed, limits[feed[1]]) for feed in feeds])),
         }
     out = HERE / "results" / f"{args.label}.json"
     out.parent.mkdir(exist_ok=True)
