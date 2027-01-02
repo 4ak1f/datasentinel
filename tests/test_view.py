@@ -2,7 +2,9 @@
 
 import json
 
-from datasentinel.view import inspect
+import pytest
+
+from datasentinel.view import inspect, spoil
 
 GOOD = "id,city,amount\n" + "\n".join(f"a{i},Delhi,{i + 10}" for i in range(20))
 
@@ -43,3 +45,22 @@ def test_long_files_are_sampled_but_keep_the_bad_rows(tmp_path):
     cells = inspect([good], new)["columns"][0]["cells"]
     assert len(cells) <= 160
     assert any(c["state"] == "odd" for c in cells)
+
+
+@pytest.mark.parametrize(
+    ("break_", "rule"),
+    [
+        ("swap", "column-order"),
+        ("drop", "missing-column"),
+        ("total", "summary-row"),
+        ("hundred", "scale"),
+        ("semicolons", "delimiter"),
+        ("accents", "encoding"),
+        ("blanks", "nulls"),
+    ],
+)
+def test_each_demo_breakage_is_something_the_checks_see(tmp_path, break_, rule):
+    body = "id,name,amount\n" + "\n".join(f"a{i},José,{i + 10}" for i in range(40))
+    good = write(tmp_path, "good.csv", body)
+    new = write(tmp_path, "new.csv", spoil(body, [break_]))
+    assert rule in {f["rule"] for f in inspect([good], new)["findings"]}

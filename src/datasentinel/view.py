@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import io
 from collections.abc import Sequence
 from dataclasses import asdict
 from typing import Any
@@ -74,3 +76,37 @@ def inspect(good: Sequence[str], new: str, previous: str | None = None) -> dict[
         "rows": len(table.rows),
         "usual_rows": baseline["row_count"],
     }
+
+
+def _numeric(rows: list[list[str]]) -> int | None:
+    body = rows[1:]
+    for index in range(len(rows[0])):
+        if all(as_number(r[index]) is not None for r in body if r[index]) and any(r[index] for r in body):
+            return index
+    return None
+
+
+def spoil(text: str, breaks: Sequence[str]) -> str:
+    """Damage a healthy CSV the way real exports get damaged, so the page can be tried safely."""
+    rows = [row for row in csv.reader(io.StringIO(text.lstrip("\ufeff"))) if row]
+    number = _numeric(rows)
+    if "blanks" in breaks:
+        for row in rows[1::4]:
+            row[1] = ""
+    if "hundred" in breaks and number is not None:
+        for row in rows[1:]:
+            if (value := as_number(row[number])) is not None:
+                row[number] = f"{value * 100:g}"
+    if "total" in breaks:
+        rows.append(["Total"] + [""] * (len(rows[0]) - 1))
+    if "swap" in breaks:
+        for row in rows:
+            row[0], row[1] = row[1], row[0]
+    if "drop" in breaks:
+        rows = [row[:-1] for row in rows]
+    out = io.StringIO()
+    csv.writer(out, delimiter=";" if "semicolons" in breaks else ",", lineterminator="\n").writerows(rows)
+    result = out.getvalue()
+    if "accents" in breaks:
+        result = result.encode("utf-8").decode("cp1252", errors="replace")
+    return result

@@ -6,3 +6,7 @@ dist/
 baseline.json
 report.html
 quarantine/
+web/node_modules/
+web/dist/
+web/public/pyodide/
+web/public/engine.zip
