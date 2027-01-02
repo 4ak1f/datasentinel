@@ -26,7 +26,8 @@ def main() -> None:
                 archive.write(path, Path(name) / path.relative_to(folder))
     target = PUBLIC / "pyodide"
     target.mkdir(exist_ok=True)
-    for name in ("pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"):
+    runtime = ("pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json")
+    for name in runtime:
         source = WEB / "node_modules" / "pyodide" / name
         if source.exists():
             shutil.copy2(source, target / name)
